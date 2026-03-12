@@ -1,0 +1,103 @@
+openapi: 3.0.1
+info:
+  title: Consultation Request API
+  version: "1.0.0"
+  description: |
+    Минимальное API для подачи и просмотра заявок на консультацию.
+    Сервер хранит данные в памяти и не требует базы данных.
+servers:
+  - url: http://localhost:5228
+paths:
+  /api/health:
+    get:
+      summary: Проверка статуса приложения
+      description: "Возвращает простой объект { status: \"ok\" }."
+      responses:
+        '200':
+          description: Сервис работает
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/requests:
+    post:
+      summary: Создать новую заявку
+      requestBody:
+        description: Объект заявки (ФИО, отдел, тема, приоритет)
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultationRequestInput'
+      responses:
+        '201':
+          description: Заявка создана успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultationRequest'
+        '400':
+          description: Ошибка валидации
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "ФИО не может быть пустым"
+    get:
+      summary: Получить список всех заявок
+      responses:
+        '200':
+          description: "Список заявок (сортировка: новые первыми)"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsultationRequest'
+components:
+  schemas:
+    ConsultationRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        fio:
+          type: string
+          example: "Иван Иванов"
+        department:
+          type: string
+          example: "IT Отдел"
+        topic:
+          type: string
+          example: "Нужна помощь с проектом"
+        priority:
+          type: string
+          enum: [низкий, средний, высокий]
+          example: "высокий"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-03-11T12:34:56Z"
+    ConsultationRequestInput:
+      type: object
+      properties:
+        fio:
+          type: string
+          example: "Иван Иванов"
+        department:
+          type: string
+          example: "IT Отдел"
+        topic:
+          type: string
+          example: "Нужна помощь с проектом"
+        priority:
+          type: string
+          enum: [низкий, средний, высокий]
+          example: "высокий"
+      required: [fio, department, topic, priority]
